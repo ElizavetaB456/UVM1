@@ -12,3 +12,14 @@ def validate(fields):
     for value, width in zip(fields[1:], widths):
         if not 0 <= value < 1 << width:
             raise ValueError('Field out of range')
+
+
+def encode(fields):
+    """Pack instruction fields in little-endian order."""
+    size, widths = FORMATS[fields[0]]
+    validate(fields)
+    word, shift = fields[0], 3
+    for value, width in zip(fields[1:], widths):
+        word |= value << shift
+        shift += width
+    return word.to_bytes(size, 'little')

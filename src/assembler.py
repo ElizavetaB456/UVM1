@@ -2,7 +2,7 @@
 import argparse
 import re
 from pathlib import Path
-from isa import validate
+from isa import encode, validate
 
 RULES = (
     (r'r(\d+)=(\d+)', 5, (2, 1)),
@@ -37,11 +37,20 @@ def main():
     cli.add_argument('source', type=Path)
     cli.add_argument('output', type=Path)
     cli.add_argument('--test', action='store_true')
+    cli.add_argument('--stage1', action='store_true')
     args = cli.parse_args()
     fields = parse(args.source.read_text(encoding='utf-8'))
+    if args.stage1:
+        if args.test:
+            for item in fields:
+                print(', '.join(f'{k}={v}' for k, v in zip('ABCD', item)))
+        return
+    chunks = [encode(item) for item in fields]
+    args.output.write_bytes(b''.join(chunks))
+    print(f'Size: {sum(map(len, chunks))} bytes')
     if args.test:
-        for item in fields:
-            print(', '.join(f'{k}={v}' for k, v in zip('ABCD', item)))
+        for chunk in chunks:
+            print(', '.join(f'0x{byte:02X}' for byte in chunk))
 
 
 if __name__ == '__main__':

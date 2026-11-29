@@ -2,7 +2,7 @@
 import argparse
 import csv
 from pathlib import Path
-from isa import decode, LOAD, READ, WRITE
+from isa import decode, LOAD, READ, WRITE, GE
 
 REGISTER_COUNT = 128
 MEMORY_SIZE = 1 << 24
@@ -30,8 +30,8 @@ class VM:
             if not 0 <= r[c] < MEMORY_SIZE:
                 raise ValueError('Invalid memory address')
             self.memory[r[c]] = r[b]
-        else:
-            raise ValueError('Operation not implemented')
+        elif opcode == GE:
+            r[rest[0]] = int(r[b] >= r[c])
 
     def run(self):
         """Fetch, decode and execute until program end."""

@@ -34,3 +34,7 @@ class TestUVM(unittest.TestCase):
     def test_copy(self):
         """Check memory copy."""
         self.check_example('copy', [12, 34, 56])
+
+    def test_alu(self):
+        """Check less, equal and greater operands."""
+        self.check_example('alu', [0, 1, 1])

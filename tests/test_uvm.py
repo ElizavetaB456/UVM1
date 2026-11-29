@@ -38,3 +38,11 @@ class TestUVM(unittest.TestCase):
     def test_alu(self):
         """Check less, equal and greater operands."""
         self.check_example('alu', [0, 1, 1])
+
+    def test_vectors(self):
+        """Check all three task vectors."""
+        for name, expected in [('vector1', [0, 0, 1, 1, 1]),
+                               ('vector2', [0] * 5),
+                               ('vector3', [1] * 5)]:
+            with self.subTest(name=name):
+                self.check_example(name, expected)

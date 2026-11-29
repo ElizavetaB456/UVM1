@@ -100,6 +100,85 @@ address,value
 1102,1
 ```
 
+## Этап 5. Тестовая задача
+
+Каждая программа загружает пять элементов в память 1000–1004, читает их,
+сравнивает с 60 и записывает новый вектор в 1100–1104. Исходный вектор сохранён.
+
+```sh
+python src/assembler.py examples/vector1.asm vector1.bin
+python src/interpreter.py vector1.bin vector1.csv 1100 1104
+```
+Аналогично для vector2 и vector3.
+
+| Пример | Исходный вектор | Результат |
+|---|---|---|
+| vector1 | 10,59,60,61,100 | 0,0,1,1,1 |
+| vector2 | 0,1,2,3,4 | 0,0,0,0,0 |
+| vector3 | 60,70,80,90,100 | 1,1,1,1,1 |
+
+
+Фактический дамп vector1:
+```csv
+address,value
+1100,0
+1101,0
+1102,1
+1103,1
+1104,1
+```
+
+
+Фактический дамп vector2:
+```csv
+address,value
+1100,0
+1101,0
+1102,0
+1103,0
+1104,0
+```
+
+
+Фактический дамп vector3:
+```csv
+address,value
+1100,1
+1101,1
+1102,1
+1103,1
+1104,1
+```
+
+
+## Функции и настройки
+
+`validate` проверяет поля; `encode` кодирует; `decode` декодирует.
+`parse` разбирает текст; `main` в каждом CLI обрабатывает аргументы.
+`VM.__init__` загружает код, `execute` исполняет команду, `run` выполняет цикл,
+`dump` сохраняет диапазон. `check_example` проверяет результат примера.
+Регистров 128, адресное пространство 2^24 ячеек.
+`--test` включает диагностический вывод, `--stage1` выбирает только разбор.
+BIN и CSV исключены из Git.
+
+Фактический результат тестов:
+```text
+test_alu (test_uvm.TestUVM.test_alu)
+Check less, equal and greater operands. ... ok
+test_bytes (test_uvm.TestUVM.test_bytes)
+Check exact machine bytes. ... ok
+test_copy (test_uvm.TestUVM.test_copy)
+Check memory copy. ... ok
+test_fields (test_uvm.TestUVM.test_fields)
+Check intermediate representation. ... ok
+test_vectors (test_uvm.TestUVM.test_vectors)
+Check all three task vectors. ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+```
 
 ## Сборка и тестирование
 

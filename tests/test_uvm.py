@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from assembler import parse
 from isa import encode
+from interpreter import VM
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,3 +22,15 @@ class TestUVM(unittest.TestCase):
         fields = parse((ROOT / 'examples/spec.asm').read_text())
         self.assertEqual(b''.join(map(encode, fields)), bytes.fromhex(
             'CD 03 00 98 01 8F 72 04 00 00 36 83 00 1B 1E 06'))
+
+    def check_example(self, name, expected):
+        """Run an example and check its output vector."""
+        source = (ROOT / 'examples' / (name + '.asm')).read_text()
+        vm = VM(b''.join(map(encode, parse(source))))
+        vm.run()
+        self.assertEqual([vm.memory[1100 + i]
+                          for i in range(len(expected))], expected)
+
+    def test_copy(self):
+        """Check memory copy."""
+        self.check_example('copy', [12, 34, 56])

@@ -23,3 +23,19 @@ def encode(fields):
         word |= value << shift
         shift += width
     return word.to_bytes(size, 'little')
+
+
+def decode(memory, pc, end):
+    """Decode one instruction from unified memory."""
+    opcode = memory.get(pc, 0) & 7
+    size, widths = FORMATS[opcode]
+    if pc + size > end:
+        raise ValueError('Truncated instruction')
+    word = int.from_bytes(bytes(memory.get(pc+i, 0)
+                                for i in range(size)), 'little')
+    fields = [opcode]
+    shift = 3
+    for width in widths:
+        fields.append((word >> shift) & ((1 << width) - 1))
+        shift += width
+    return tuple(fields), size
